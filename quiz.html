@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Influential Women & Grammar Challenge</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; justify-content: center; padding: 20px; }
+        #quiz-card { background: white; width: 100%; max-width: 650px; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: #576574; font-weight: 600; }
+        .progress-container { background: #eee; height: 12px; border-radius: 6px; margin-bottom: 25px; overflow: hidden; }
+        #progress-bar { background: #3498db; height: 100%; width: 0%; transition: width 0.4s ease; }
+        h1 { color: #2c3e50; text-align: center; margin-bottom: 25px; font-size: 1.8em; }
+        #question-text { font-size: 1.25em; font-weight: 600; margin-bottom: 20px; color: #2c3e50; min-height: 60px; }
+        .option { background: #f8f9fa; border: 2px solid #e9ecef; padding: 15px; margin-bottom: 12px; border-radius: 10px; cursor: pointer; transition: 0.2s; font-size: 1.05em; }
+        .option:hover { background: #f1f2f6; border-color: #3498db; }
+        .option.correct { background: #d4edda !important; border-color: #28a745 !important; color: #155724; font-weight: bold; }
+        .option.wrong { background: #f8d7da !important; border-color: #dc3545 !important; color: #721c24; }
+        #feedback { margin-top: 15px; padding: 15px; border-radius: 8px; display: none; line-height: 1.5; font-style: italic; }
+        #next-btn { width: 100%; padding: 16px; background: #3498db; color: white; border: none; border-radius: 10px; font-size: 1.1em; font-weight: bold; cursor: pointer; margin-top: 20px; display: none; }
+        #next-btn:hover { background: #2980b9; }
+        .result-screen { text-align: center; padding: 20px; }
+        .score-circle { font-size: 4em; font-weight: bold; color: #3498db; margin: 20px 0; }
+        .encouragement { font-size: 1.2em; color: #57606f; margin-bottom: 30px; line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-card">
+    <div class="header">
+        <span id="question-count">Question 1 / 20</span>
+        <span id="current-score">Score: 0</span>
+    </div>
+    <div class="progress-container">
+        <div id="progress-bar"></div>
+    </div>
+
+    <div id="quiz-content">
+        <div id="question-text">Loading question...</div>
+        <div id="options-container"></div>
+        <div id="feedback"></div>
+        <button id="next-btn">Next Question →</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        { q: "Where was Sally Ride born in 1951?", options: ["New York", "Los Angeles", "London", "Chicago"], correct: 1, rationale: "She was born in Los Angeles, California." },
+        { q: "What was Kathryn Bigelow's original passion in 1972?", options: ["Cinema", "Painting", "Music", "Photography"], correct: 1, rationale: "According to your manual, she studied painting at the Art Institute." },
+        { q: "Complete the structure: [Interrogative Pronoun] + ___ + Subject + Base Verb?", options: ["was", "do", "did", "were"], correct: 2, rationale: "For lexical verbs in the past, 'did' is the mandatory auxiliary." },
+        { q: "In what year did Sally Ride fly in space for the first time?", options: ["1978", "1983", "1951", "2012"], correct: 1, rationale: "She made history in 1983 as the first American woman in space." },
+        { q: "Which movie won Kathryn Bigelow an Oscar for Best Director?", options: ["Zero Dark Thirty", "Detroit", "Point Break", "The Hurt Locker"], correct: 3, rationale: "She won the Oscar in 2010 for 'The Hurt Locker'." },
+        { q: "Emma Watson is a UN Goodwill Ambassador for which campaign?", options: ["Greenpeace", "HeForShe", "Education First", "Save the Planet"], correct: 1, rationale: "HeForShe is her famous campaign for gender equality." },
+        { q: "Which [Interrogative Pronoun] is used to ask about a PLACE?", options: ["When", "Who", "Where", "Why"], correct: 2, rationale: "WHERE is used to ask about locations." },
+        { q: "What is the past simple form of the verb 'GROW'?", options: ["Growed", "Grown", "Grew", "Graw"], correct: 2, rationale: "GROW is an irregular verb: grow -> grew." },
+        { q: "Where did Sally Ride study Physics?", options: ["Harvard", "Stanford University", "Oxford", "Yale"], correct: 1, rationale: "She graduated with a PhD from Stanford." },
+        { q: "What is the past simple of the verb 'WIN'?", options: ["Winned", "Won", "Wan", "Win"], correct: 1, rationale: "WIN becomes WON (pronounced like the number 'one')." },
+        { q: "Emma Watson graduated from which university in the USA?", options: ["Brown University", "Harvard", "Columbia", "MIT"], correct: 0, rationale: "She earned a degree in English Literature from Brown." },
+        { q: "Maya Angelou was a coordinator for which famous leader?", options: ["Nelson Mandela", "Martin Luther King", "Malcolm X", "Rosa Parks"], correct: 1, rationale: "She worked for Dr. King's SCLC organization." },
+        { q: "Which [Interrogative Pronoun] is used to ask about a REASON?", options: ["How", "When", "Why", "What"], correct: 2, rationale: "WHY is used to explain the reason for something." },
+        { q: "What is the past simple of 'MAKE'?", options: ["Maked", "Made", "Maken", "Mad"], correct: 1, rationale: "MAKE is irregular: make -> made." },
+        { q: "Kathryn Bigelow was the ___ woman to win the Oscar for Best Director.", options: ["First", "Second", "Third", "Fifth"], correct: 0, rationale: "She was the first woman in history to win this category." },
+        { q: "Which [Interrogative Pronoun] is used to ask about TIME?", options: ["Where", "What", "When", "Why"], correct: 2, rationale: "WHEN is used for dates and time." },
+        { q: "In the question 'Did she fly to space?', what is the Base Verb?", options: ["Did", "She", "Fly", "Space"], correct: 2, rationale: "The Base Verb stays in its original form after the auxiliary 'did'." },
+        { q: "Maya Angelou wrote the book: 'I Know Why the Caged ___ Sings'.", options: ["Bird", "Lion", "Tiger", "Eagle"], correct: 0, rationale: "It is her most famous autobiographical work." },
+        { q: "What is the past simple of 'BE' for the subject 'She'?", options: ["Were", "Was", "Been", "Beed"], correct: 1, rationale: "With 'She', we use 'was' (Exception: no 'did' with BE)." },
+        { q: "Emma Watson's HeForShe campaign was launched in which year?", options: ["2001", "2010", "2014", "2020"], correct: 2, rationale: "She gave her famous UN speech in 2014." }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let hasAnswered = false;
+
+    function startQuiz() {
+        showQuestion();
+    }
+
+    function showQuestion() {
+        hasAnswered = false;
+        const q = quizData[currentQuestion];
+        
+        document.getElementById('question-count').innerText = `Question ${currentQuestion + 1} / ${quizData.length}`;
+        document.getElementById('progress-bar').style.width = `${((currentQuestion) / quizData.length) * 100}%`;
+        document.getElementById('question-text').innerText = q.q;
+        document.getElementById('feedback').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = '';
+
+        q.options.forEach((option, index) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.innerText = option;
+            div.onclick = () => selectOption(index);
+            optionsContainer.appendChild(div);
+        });
+    }
+
+    function selectOption(index) {
+        if (hasAnswered) return;
+        hasAnswered = true;
+
+        const q = quizData[currentQuestion];
+        const options = document.getElementsByClassName('option');
+        
+        if (index === q.correct) {
+            options[index].classList.add('correct');
+            score++;
+            document.getElementById('current-score').innerText = `Score: ${score}`;
+            displayFeedback(true, q.rationale);
+        } else {
+            options[index].classList.add('wrong');
+            options[q.correct].classList.add('correct');
+            displayFeedback(false, q.rationale);
+        }
+
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function displayFeedback(isCorrect, message) {
+        const fb = document.getElementById('feedback');
+        fb.style.display = 'block';
+        fb.style.background = isCorrect ? '#d4edda' : '#f8d7da';
+        fb.style.color = isCorrect ? '#155724' : '#721c24';
+        fb.innerText = message;
+    }
+
+    document.getElementById('next-btn').onclick = () => {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+            showQuestion();
+        } else {
+            finishQuiz();
+        }
+    };
+
+    function finishQuiz() {
+        const finalGrade = (score / quizData.length) * 20;
+        let encouragement = "";
+        
+        if (finalGrade >= 18) encouragement = "Incredible! You are a master of this subject. You're definitely ready for the exam! 🏆";
+        else if (finalGrade >= 14) encouragement = "Great job! You have a very strong understanding of these women's lives and the past simple. Well done! 🌟";
+        else if (finalGrade >= 10) encouragement = "Good effort! You've got the basics down. Review your irregular verbs one more time to reach the top! 👍";
+        else encouragement = "Don't give up! Look at your lesson photos again and try one more time. You can do it! 💪";
+
+        document.getElementById('quiz-card').innerHTML = `
+            <div class="result-screen">
+                <h1>Challenge Complete!</h1>
+                <p>Your final grade is:</p>
+                <div class="score-circle">${finalGrade} / 20</div>
+                <div class="encouragement">${encouragement}</div>
+                <button onclick="location.reload()" id="next-btn" style="display:block">Try Again</button>
+            </div>
+        `;
+    }
+
+    startQuiz();
+</script>
+
+</body>
+</html>
